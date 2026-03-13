@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOZ4N — GFX Artist</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080a0d;
+    --bg2: #0d1117;
+    --bg3: #111820;
+    --accent: #00e5ff;
+    --accent2: #ff3c6e;
+    --gold: #ffd24d;
+    --text: #c8d6e5;
+    --muted: #5a6a7a;
+    --border: rgba(0,229,255,0.12);
+    --glow: 0 0 24px rgba(0,229,255,0.25);
+    --glow2: 0 0 24px rgba(255,60,110,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* SCANLINE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* NOISE TEXTURE */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 998;
+    opacity: 0.4;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 48px;
+    background: rgba(8,10,13,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 60%, rgba(0,229,255,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 80% 20%, rgba(255,60,110,0.05) 0%, transparent 60%);
+  }
+
+  .hero-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.2s forwards;
+  }
+
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 18vw, 160px);
+    line-height: 0.9;
+    letter-spacing: 8px;
+    color: #fff;
+    text-shadow: 0 0 80px rgba(0,229,255,0.2);
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.35s forwards;
+  }
+
+  .hero-name span {
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 20px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.5s forwards;
+  }
+
+  .hero-badges {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.65s forwards;
+  }
+
+  .badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 6px 16px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    text-transform: uppercase;
+    background: rgba(0,229,255,0.03);
+  }
+
+  .hero-cta {
+    margin-top: 48px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.8s forwards;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 4px;
+    padding: 14px 40px;
+    background: var(--accent);
+    color: #000;
+    text-decoration: none;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: all 0.2s;
+    box-shadow: 0 0 30px rgba(0,229,255,0.3);
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    box-shadow: 0 0 50px rgba(0,229,255,0.5);
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    display: inline-block;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 4px;
+    padding: 13px 40px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: all 0.2s;
+    margin-left: 12px;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(0,229,255,0.1);
+    transform: translateY(-2px);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: pulse 2s ease infinite;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollDrop 1.5s ease infinite;
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    padding: 100px 48px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 6vw, 64px);
+    letter-spacing: 3px;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 48px;
+  }
+
+  .section-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, var(--accent), transparent);
+    margin-bottom: 48px;
+    opacity: 0.3;
+  }
+
+  /* ─── ABOUT ─── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .about-text p {
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+
+  .about-text p span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .stat-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--accent);
+    line-height: 1;
+    text-shadow: var(--glow);
+  }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ─── PACKAGES ─── */
+  .packages-section {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 100px 0;
+  }
+
+  .packages-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+
+  .packages-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 0;
+  }
+
+  .package-card {
+    background: var(--bg3);
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+    cursor: default;
+  }
+
+  .package-card:hover {
+    transform: translateY(-4px);
+    z-index: 2;
+  }
+
+  .package-card.featured {
+    background: #0a1520;
+    border: 1px solid rgba(0,229,255,0.3);
+    box-shadow: var(--glow);
+  }
+
+  .package-card.featured::before {
+    content: 'POPULAR';
+    position: absolute;
+    top: 16px; right: -28px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 4px 40px;
+    transform: rotate(45deg);
+  }
+
+  .pkg-tier {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .pkg-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 4px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .pkg-name.glitch-text { color: var(--muted); }
+  .pkg-name.abyss-text { color: var(--accent); text-shadow: var(--glow); }
+  .pkg-name.oblivion-text { color: var(--accent2); text-shadow: var(--glow2); }
+
+  .pkg-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: #fff;
+    margin: 20px 0;
+    letter-spacing: 2px;
+  }
+
+  .pkg-price sup {
+    font-size: 18px;
+    vertical-align: super;
+  }
+
+  .pkg-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  .pkg-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .pkg-features li {
+    font-size: 15px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+  }
+
+  .pkg-features li::before {
+    content: '//';
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .pkg-features li.muted {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .pkg-features li.muted::before {
+    color: var(--muted);
+  }
+
+  .pkg-btn {
+    display: block;
+    text-align: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 3px;
+    padding: 12px 24px;
+    text-decoration: none;
+    transition: all 0.2s;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+
+  .pkg-btn-outline {
+    border: 1px solid var(--muted);
+    color: var(--muted);
+  }
+
+  .pkg-btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .pkg-btn-filled {
+    background: var(--accent);
+    color: #000;
+    box-shadow: 0 0 20px rgba(0,229,255,0.2);
+  }
+
+  .pkg-btn-filled:hover {
+    box-shadow: 0 0 40px rgba(0,229,255,0.5);
+    transform: translateY(-1px);
+  }
+
+  .pkg-btn-red {
+    border: 1px solid rgba(255,60,110,0.4);
+    color: var(--accent2);
+  }
+
+  .pkg-btn-red:hover {
+    background: rgba(255,60,110,0.1);
+    border-color: var(--accent2);
+  }
+
+  /* ─── CLIENTS ─── */
+  .clients-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .client-chip {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 2px;
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--bg2);
+    text-decoration: none;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .client-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  /* ─── SOCIALS / CONTACT ─── */
+  .contact-section {
+    background: var(--bg);
+    text-align: center;
+    padding: 100px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-section::before {
+    content: 'CONTACT';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 20vw, 200px);
+    letter-spacing: 20px;
+    color: rgba(0,229,255,0.02);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .contact-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .contact-inner p {
+    font-size: 18px;
+    color: var(--muted);
+    margin-bottom: 40px;
+    line-height: 1.7;
+  }
+
+  .contact-inner p span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .social-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  .social-link {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    padding: 12px 24px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+
+  .social-link:hover {
+    color: var(--accent);
+    border-color: rgba(0,229,255,0.4);
+    background: rgba(0,229,255,0.05);
+  }
+
+  .discord-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 4px;
+    padding: 16px 48px;
+    background: var(--accent);
+    color: #000;
+    text-decoration: none;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    transition: all 0.2s;
+    box-shadow: 0 0 40px rgba(0,229,255,0.3);
+    margin-bottom: 40px;
+  }
+
+  .discord-main:hover {
+    background: #fff;
+    box-shadow: 0 0 60px rgba(0,229,255,0.5);
+    transform: translateY(-2px);
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  footer span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes scrollDrop {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    section { padding: 70px 20px; }
+    .about-grid { grid-template-columns: 1fr; }
+    .packages-grid { grid-template-columns: 1fr; }
+    .packages-inner { padding: 0 20px; }
+    .packages-section { padding: 70px 0; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">DOZ4N</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#packages">Packages</a></li>
+    <li><a href="#clients">Clients</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <p class="hero-tag">// GFX Artist · Est. 2025</p>
+  <h1 class="hero-name">DOZ<span>4</span>N</h1>
+  <p class="hero-sub">Thumbnails · Banners · GFX</p>
+  <div class="hero-badges">
+    <span class="badge">Minecraft</span>
+    <span class="badge">Gaming</span>
+    <span class="badge">1+ Year XP</span>
+    <span class="badge">Mobile Artist</span>
+  </div>
+  <div class="hero-cta">
+    <a href="#packages" class="btn-primary">View Packages</a>
+    <a href="#contact" class="btn-secondary">Commission Me</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-label">// 001 — About</p>
+  <h2 class="section-title">Who is DOZ4N?</h2>
+  <div class="section-divider"></div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>I'm <span>DOZ4N</span>, a 17-year-old GFX artist specializing in dark, cinematic gaming visuals. I create thumbnails and banners that make viewers stop scrolling.</p>
+      <p>Started in early 2025 and have already worked with real creators across YouTube and TikTok. Every piece is crafted with intention — <span>no templates, no shortcuts.</span></p>
+      <p>Based in Bangladesh. Working worldwide.</p>
+    </div>
+    <div class="about-stats">
+      <div class="stat-box">
+        <div class="stat-num">1+</div>
+        <div class="stat-label">Year active</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">3+</div>
+        <div class="stat-label">Clients served</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Dark vibes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">24H</div>
+        <div class="stat-label">Avg delivery</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<div class="packages-section" id="packages">
+  <div class="packages-inner">
+    <p class="section-label">// 002 — Packages</p>
+    <h2 class="section-title">Choose Your Tier</h2>
+    <div class="section-divider"></div>
+    <div class="packages-grid">
+
+      <!-- GLITCH -->
+      <div class="package-card">
+        <p class="pkg-tier">// Tier 01</p>
+        <h3 class="pkg-name glitch-text">GLITCH</h3>
+        <div class="pkg-price"><sup>$</sup>10</div>
+        <div class="pkg-divider"></div>
+        <ul class="pkg-features">
+          <li>1 custom thumbnail</li>
+          <li>Simple background</li>
+          <li>Basic effects & text</li>
+          <li>1 revision included</li>
+          <li>Delivery within 24h</li>
+          <li class="muted">Channel banner</li>
+          <li class="muted">Priority queue</li>
+        </ul>
+        <a href="https://discord.com/invite/dylix-1248629460891336886" class="pkg-btn pkg-btn-outline" target="_blank">Order Glitch</a>
+      </div>
+
+      <!-- ABYSS -->
+      <div class="package-card featured">
+        <p class="pkg-tier">// Tier 02</p>
+        <h3 class="pkg-name abyss-text">ABYSS</h3>
+        <div class="pkg-price"><sup>$</sup>18</div>
+        <div class="pkg-divider"></div>
+        <ul class="pkg-features">
+          <li>1 cinematic thumbnail</li>
+          <li>Custom dark background</li>
+          <li>Advanced effects & lighting</li>
+          <li>2 revisions included</li>
+          <li>Delivery within 24h</li>
+          <li>1 matching banner</li>
+          <li class="muted">Priority queue</li>
+        </ul>
+        <a href="https://discord.com/invite/dylix-1248629460891336886" class="pkg-btn pkg-btn-filled" target="_blank">Order Abyss</a>
+      </div>
+
+      <!-- OBLIVION -->
+      <div class="package-card">
+        <p class="pkg-tier">// Tier 03</p>
+        <h3 class="pkg-name oblivion-text">OBLIVION</h3>
+        <div class="pkg-price"><sup>$</sup>30</div>
+        <div class="pkg-divider"></div>
+        <ul class="pkg-features">
+          <li>2 cinematic thumbnails</li>
+          <li>Full custom background</li>
+          <li>Premium effects & grading</li>
+          <li>Unlimited revisions</li>
+          <li>Priority delivery</li>
+          <li>Channel banner included</li>
+          <li>Priority queue</li>
+        </ul>
+        <a href="https://discord.com/invite/dylix-1248629460891336886" class="pkg-btn pkg-btn-red" target="_blank">Order Oblivion</a>
+      </div>
+
+    </div>
+    <p style="text-align:center; margin-top:24px; font-family:'Share Tech Mono',monospace; font-size:12px; color:var(--muted); letter-spacing:2px;">// PRICES NEGOTIABLE · DM FOR CUSTOM ORDERS</p>
+  </div>
+</div>
+
+<!-- CLIENTS -->
+<section id="clients">
+  <p class="section-label">// 003 — Clients</p>
+  <h2 class="section-title">Worked With</h2>
+  <div class="section-divider"></div>
+  <p style="color:var(--muted); margin-bottom:28px; font-size:16px;">Real creators. Real work. No fake portfolio pieces.</p>
+  <div class="clients-row">
+    <a href="https://www.tiktok.com/@twixxel_lesgo" class="client-chip" target="_blank">Twixxel</a>
+    <a href="https://youtube.com/@sdkillinggopyt" class="client-chip" target="_blank">SDKillinGG</a>
+    <a href="https://www.tiktok.com/@nocnymc" class="client-chip" target="_blank">NocnyMC</a>
+    <span class="client-chip" style="border-style:dashed; cursor:default; opacity:0.4">You? →</span>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<div class="contact-section" id="contact">
+  <div class="contact-inner">
+    <p class="section-label" style="justify-content:center; display:flex;">// 004 — Contact</p>
+    <h2 class="section-title" style="font-family:'Bebas Neue',sans-serif; font-size:clamp(42px,6vw,64px); letter-spacing:3px; color:#fff; margin-bottom:24px;">Ready to Order?</h2>
+    <p>Slide into my Discord or any social. I respond fast. <span>50% payment upfront</span> required for all orders. Prices are negotiable — just ask.</p>
+    <a href="https://discord.com/invite/dylix-1248629460891336886" class="discord-main" target="_blank">
+      Discord: doz4n
+    </a>
+    <div class="social-links">
+      <a href="https://youtube.com/@doz4nx" class="social-link" target="_blank">YouTube</a>
+      <a href="https://www.instagram.com/doz4nx" class="social-link" target="_blank">Instagram</a>
+      <a href="https://x.com/doz4nx" class="social-link" target="_blank">X / Twitter</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 DOZ4N — All rights reserved</span>
+  <span>GFX Artist · Bangladesh</span>
+</footer>
+
+</body>
+</html>
